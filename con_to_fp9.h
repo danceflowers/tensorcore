@@ -1,8 +1,7 @@
-#include "include_file.h"
 #pragma once
+#include "fp_types.h"
 #include <cstdint>
 #include <algorithm>
-
 // 模拟硬件中的 CLZ (Count Leading Zeros) 逻辑
 // 在电路中这是一个组合逻辑电路
 inline int clz_hardware(uint16_t val, int width) {

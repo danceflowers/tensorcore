@@ -1,8 +1,10 @@
-
-#include "include_file.h"
-
 #pragma once
-
+#include <array>
+#include <cstdint>
+#include "fp_types.h"
+#include "tc_mul_pipe.h"
+#include "tc_add_pipe.h"
+#include "fp22_to_fp8.h"
 struct tc_mul_add{
 std::array<mul_pipe, 8> mul_array;
 std::array<add_pipe, 4> add_level0;
@@ -50,7 +52,6 @@ bool out_valid() const{
 }
 
 bool in_ready(bool out_ready) const{
-    bool out_ready = true;
     bool s7_ready = true;
     s7_ready = out_ready || !r2.valid;
     bool s6_ready = true;
@@ -109,12 +110,12 @@ if (s6_ready){
 if (r5_valid){
     uint32_t a_padded = add_level2.out_data();
     uint32_t a_sign = (a_padded & 0x00001000)<<9;
-    uint32_t a_matissa = (a_padded<<6) & 00001FFF;
+    uint32_t a_matissa = (a_padded<<6) & 0x00001FFF;
     uint32_t a_exp = (a_padded & 0x00000F80)<<6;
 
     uint32_t b_padded = mul_add_input.c_in;
     uint32_t b_sign = (b_padded & 0x00008000)<<6;
-    uint32_t b_matissa = (b_padded<<3) & 00001FFF;
+    uint32_t b_matissa = (b_padded<<3) & 0x00001FFF;
     uint32_t b_exp = (b_padded & 0x00007c00)<<3;
     b_padded = b_matissa | b_exp | b_sign;
 
@@ -189,8 +190,8 @@ if (r1.valid){
 if (s1_ready){
 if (mul_add_input.input_valid){
     for(int i = 0; i < 8; ++i) {
-    r1.a_conv_val[i] = convert_to_fp9(mul_add_input.a_in ,mul_add_input.prec);
-    r1.b_conv_val[i] = convert_to_fp9(mul_add_input.b_in ,mul_add_input.prec);
+    r1.a_conv_val[i] = convert_to_fp9(mul_add_input.a_in[i] ,mul_add_input.prec);
+    r1.b_conv_val[i] = convert_to_fp9(mul_add_input.b_in[i] ,mul_add_input.prec);
     }
     r1.valid = true;
 }else{

@@ -1,7 +1,5 @@
-
-#include "include_file.h"
-
 #pragma once
+#include "fadd_s1.h"
 // =============================================================================
 // fadd_s2: Rounding and result assembly
 // Matches fadd_s2.v exactly

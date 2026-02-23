@@ -1,6 +1,5 @@
 #pragma once
-
-
+#include <cstdint>
 // fp22 (e8m13) -> fp8 (e5m2)
 
 inline uint16_t fp22_to_fp8(uint32_t fp22) {

@@ -1,7 +1,5 @@
-
-#include "include_file.h"
-
 #pragma once
+#include "fp_types.h"
 // #include "fp_arith.h"
 // =============================================================================
 // fmul_s1: Exponent calculation, special case detection
