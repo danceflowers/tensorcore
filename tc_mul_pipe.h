@@ -1,8 +1,9 @@
-
-#include "include_file.h"
-
 #pragma once
-
+#include <cstdint>
+#include "config_register.h"
+#include "fmul_s1.h"
+#include "fmul_s2.h"
+#include "fmul_s3.h"
 struct  mul_pipe{
 
 struct {
@@ -39,7 +40,7 @@ void reset(){
     r1.valid = false;
     r2.valid = false;
     r3.valid = false;
-    mul_input.input_valid = false
+    mul_input.input_valid = false;
 }
 
 // ===================================
@@ -51,8 +52,8 @@ bool out_valid() const{
 
 bool in_ready(bool out_ready) const{
     bool s3_ready = out_ready || !r3.valid;
-    bool s2_ready = r3_ready || !r2.valid;
-    bool s1_ready = r2_ready || !r1.valid;
+    bool s2_ready = s3_ready || !r2.valid;
+    bool s1_ready = s2_ready || !r1.valid;
 
     return s1_ready;
 }
@@ -63,8 +64,8 @@ const uint32_t& out_data() const{
 
 void tick(bool out_ready ,const Config& g_cfg){
 bool s3_ready = out_ready || !r3.valid;
-bool s2_ready = r3_ready || !r2.valid;
-bool s1_ready = r2_ready || !r1.valid;
+bool s2_ready = s3_ready || !r2.valid;
+bool s1_ready = s2_ready || !r1.valid;
 if (s3_ready){
     if (r2.valid){
         r3.result = fmul_s3(r2.s2_result, 5, 8);

@@ -1,6 +1,8 @@
 #pragma once
-#include "include_file.h"
-
+#include <cstdint>
+#include "config_register.h"
+#include "tc_mul_add.h"
+#include "fp_types.h"
 struct TensorCoreTop {
     static constexpr int M = 8, K = 8, N = 8;
 
@@ -10,6 +12,8 @@ struct TensorCoreTop {
     uint32_t c_in[M][N]; // C matrix in FP22
     int jobs_completed = 0;
     int set_jobs = 0;
+    bool input_loaded = false;
+    int cycle_count = 0;
     // Output
     //uint32_t d_fp22[M][N]; // Raw FP22 results
     uint16_t d_out[M][N];  // Final output bits (FP8/FP16/FP32)
@@ -32,7 +36,7 @@ struct TensorCoreTop {
     }
 
 void load_inputs(const uint16_t a[M][K], const uint16_t b[K][N],
-                     const uint16_t c[M][N]) {
+                     const uint32_t c[M][N]) {
 
         for (int i = 0; i < M; i++) {
             for (int j = 0; j < N; j++) {
@@ -62,7 +66,7 @@ void load_inputs(const uint16_t a[M][K], const uint16_t b[K][N],
 
         bool all_done = false;
         //while (jobs_completed<set_jobs && cycle_count < 1000) {
-            tick();
+            tick(true);
             all_done = true;
             for (int i = 0; i < M && all_done; i++)
                 for (int j = 0; j < N && all_done; j++)

@@ -1,9 +1,6 @@
-
-
-
-#include "include_file.h"
-
 #pragma once
+#include <vector>
+#include "fp_types.h"
 // =============================================================================
 // Global configuration (populated from command-line arguments)
 // =============================================================================

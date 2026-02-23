@@ -1,6 +1,6 @@
 
-#include "include_file.h"
 
+#include "fp_types.h"
 #pragma once
 // =============================================================================
 // far_path: Addition path for |exp_diff| > 1 or effective addition

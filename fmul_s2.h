@@ -1,8 +1,5 @@
-
-#include "include_file.h"
-
-
 #pragma once
+#include "fmul_s1.h"
 // =============================================================================
 // fmul_s2: Mantissa multiplication (matches fmul_s2.v — passthrough + product)
 // The actual multiplication is done by naivemultiplier between s1 and s2 registers

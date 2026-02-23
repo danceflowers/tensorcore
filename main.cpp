@@ -15,7 +15,9 @@
 // =============================================================================
 // #include "tensor_core_sim.h"
 // #include "tensor_core_cfg.h"
-#include "include_file.h"
+#include "tensor_core_top.h"
+#include "config_register.h"
+#include "fp_types.h"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -277,8 +279,26 @@ void test_pipelined_throughput() {
      for (int job = 0; job < num_jobs; job++) {
         MatrixSet ms = generate_random_matrices(g_cfg.precisions[0]);
         JobResult jr;
-        reference_matmul(ms.a_raw, ms.b_raw, ms.c_raw, jr.ref, g_cfg.rm);
-        sim.load_inputs(ms.a_raw, ms.b_raw, ms.c_raw);
+        uint16_t a_fp9[8][8];
+        uint16_t b_fp9[8][8];
+        uint32_t c_fp22[8][8];
+        for (int i = 0; i < 8; ++i) {
+            for (int j = 0; j < 8; ++j) {
+                a_fp9[i][j] = convert_to_fp9(ms.a_raw[i][j], g_cfg.precisions[0]);
+                b_fp9[i][j] = convert_to_fp9(ms.b_raw[i][j], g_cfg.precisions[0]);
+                c_fp22[i][j] = fp16_to_fp22((uint16_t)(ms.c_raw[i][j] & 0xFFFF));
+            }
+        }
+        reference_matmul(a_fp9, b_fp9, c_fp22, jr.ref, g_cfg.rm);
+        uint16_t a_in[8][8];
+        uint16_t b_in[8][8];
+        for (int i = 0; i < 8; ++i) {
+            for (int j = 0; j < 8; ++j) {
+                a_in[i][j] = (uint16_t)(ms.a_raw[i][j] & 0xFFFF);
+                b_in[i][j] = (uint16_t)(ms.b_raw[i][j] & 0xFFFF);
+            }
+        }
+        sim.load_inputs(a_in, b_in, c_fp22);
         if (sim.run()){
             for (int i = 0; i < 8; i++)
                 for (int j = 0; j < 8; j++)
@@ -286,15 +306,6 @@ void test_pipelined_throughput() {
             results.push_back(jr);
         }
         
-     }
-     while (sim.jobs_completed < num_jobs)
-     {
-        if (sim.run()){
-            for (int i = 0; i < 8; i++)
-                for (int j = 0; j < 8; j++)
-                    jr.d_out[i][j] = sim.d_out[i][j];
-            results.push_back(jr);
-        }
      }
      
 
@@ -563,6 +574,9 @@ bool parse_args(int argc, char* argv[]) {
 
     return true;
 }
+
+
+static void print_summary() {}
 
 // =============================================================================
 // Main

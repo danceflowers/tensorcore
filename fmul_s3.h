@@ -1,9 +1,6 @@
-
-
-#include "include_file.h"
-
-
 #pragma once
+#include "fmul_s2.h"
+#include "fp_types.h"
 inline uint32_t fmul_s3(const fmul_s2_out& s2, int EXPWIDTH, int PRECISION)
 {
     const int PADDINGBITS = PRECISION + 2;
