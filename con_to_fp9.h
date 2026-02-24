@@ -2,8 +2,7 @@
 #include "fp_types.h"
 #include <cstdint>
 #include <algorithm>
-// 模拟硬件中的 CLZ (Count Leading Zeros) 逻辑
-// 在电路中这是一个组合逻辑电路
+
 inline int clz_hardware(uint16_t val, int width) {
     if (val == 0) return width;
     int count = 0;
@@ -26,11 +25,11 @@ uint16_t convert_to_fp9(uint32_t raw_bits, PrecisionType prec) {
     int raw_exp;
     int raw_mant;
     
-    // 配置参数 (Control Signals)
+
     int input_bias_offset; // 用于将输入 Bias 转换到 FP9 Bias (15) 的差值
     int mant_align_shift;  // 将尾数左对齐到 10-bit 的移位量
     int max_exp_code;      // 输入格式的最大指数编码 (用于判断 NaN/Inf)
-    int input_mant_width;  // 输入尾数位宽 (用于计算 Sticky bit)
+    int input_mant_width;  
 
     switch (prec) {
         case PREC_FP4_E2M1:

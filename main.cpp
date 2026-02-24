@@ -1,18 +1,4 @@
-// =============================================================================
-// main.cpp 鈥?OpenTensorCore Cycle-Accurate Simulator Test Harness
-// Tests: random 8脳8脳8 matrix multiplications across FP4/FP8/FP16 precisions
-// Validates: pipelined results match combinational reference (bit-exact)
-// Reports: pipeline latency, cycle counts, and output visualization
-//
-// Usage:
-//   ./tensorcore_sim                          Run all tests, all precisions
-//   ./tensorcore_sim --prec FP8_E4M3          Restrict to one precision
-//   ./tensorcore_sim --test 3                 Run only test 3
-//   ./tensorcore_sim --prec FP16 --test 1     Combine filters
-//   ./tensorcore_sim --rm RTZ                 Set rounding mode
-//   ./tensorcore_sim --seed 12345             Fixed RNG seed
-//   ./tensorcore_sim --help                   Show usage
-// =============================================================================
+
 #include "tensor_core_top.h"
 #include "config_register.h"
 #include "fp_types.h"
