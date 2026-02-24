@@ -28,7 +28,10 @@ for (int i = 0; i < 4; i++) add_level0[i].reset();
 for (int i = 0; i < 2; i++) add_level1[i].reset();
 add_level2.reset();
 final_add.reset();
+r1.c_in = 0;
 r1.valid = false;
+r2.c_in = 0;
+r2.result = 0;
 r2.valid = false;
 mul_add_input.input_valid = false;
     }
@@ -36,12 +39,14 @@ mul_add_input.input_valid = false;
 
 // register 1
 struct {
+    uint32_t c_in;
 uint32_t a_conv_val[8];
 uint32_t b_conv_val[8];
 bool valid;
 } r1;
 
 struct {
+uint32_t c_in;
 uint32_t result;
 bool valid;
 } r2;
@@ -72,7 +77,7 @@ const uint32_t& out_data() const{
     return r2.result;
 }
 
-// 调用示例
+// 鐠嬪啰鏁ょ粈杞扮伐
 
 void tick(bool out_ready ,const Config& g_cfg ){
     
@@ -108,24 +113,19 @@ bool r5_valid = true;
 r5_valid &= add_level2.out_valid();
 if (s6_ready){
 if (r5_valid){
-    uint32_t a_padded = add_level2.out_data();
-    uint32_t a_sign = (a_padded & 0x00001000)<<9;
-    uint32_t a_matissa = (a_padded<<6) & 0x00001FFF;
-    uint32_t a_exp = (a_padded & 0x00000F80)<<6;
+    uint16_t a_fp13 = (uint16_t)(add_level2.out_data() & 0x1FFF);
+    uint16_t c_fp16 = (uint16_t)(add_level2.r2.c_in & 0xFFFF);
 
-    uint32_t b_padded = mul_add_input.c_in;
-    uint32_t b_sign = (b_padded & 0x00008000)<<6;
-    uint32_t b_matissa = (b_padded<<3) & 0x00001FFF;
-    uint32_t b_exp = (b_padded & 0x00007c00)<<3;
-    b_padded = b_matissa | b_exp | b_sign;
+    uint32_t a_fp22 = fp13_to_fp22(a_fp13);
+    uint32_t c_fp22 = fp16_to_fp22(c_fp16);
 
-    final_add.add_input.a_in = a_padded;
-    final_add.add_input.b_in = b_padded;
+    final_add.add_input.a_in = a_fp22;
+    final_add.add_input.b_in = c_fp22;
     final_add.add_input.input_valid = true;
-    final_add.tick(out_ready ,g_cfg);
     }else{
     final_add.add_input.input_valid = false;
     }
+    final_add.tick(out_ready ,g_cfg);
 }
 
 
@@ -136,10 +136,10 @@ if (r4_valid){
     add_level2.add_input.a_in = add_level1[0].out_data();
     add_level2.add_input.b_in = add_level1[1].out_data();
     add_level2.add_input.input_valid = true;
-    add_level2.tick(s6_ready ,g_cfg);
     }else{
     add_level2.add_input.input_valid = false;
     }
+    add_level2.tick(s6_ready ,g_cfg ,add_level1[0].r2.c_in);
 }
 
 
@@ -151,10 +151,13 @@ if (r3_valid){
     add_level1[i].add_input.a_in = add_level0[i].out_data();
     add_level1[i].add_input.b_in = add_level0[i+2].out_data();
     add_level1[i].add_input.input_valid = true;
-    add_level1[i].tick(s5_ready ,g_cfg);
+    add_level1[i].tick(s5_ready ,g_cfg ,add_level0[i].r2.c_in);
     }
 }else{
-    for(int i = 0; i < 2; ++i) add_level1[i].add_input.input_valid = false;
+    for(int i = 0; i < 2; ++i) {
+        add_level1[i].add_input.input_valid = false;
+        add_level1[i].tick(s5_ready ,g_cfg ,add_level0[i].r2.c_in);
+    }
     }
 }
 
@@ -167,10 +170,13 @@ if (r2_valid){
     add_level0[i].add_input.a_in =  mul_array[i].out_data();
     add_level0[i].add_input.b_in = mul_array[i+4].out_data();
     add_level0[i].add_input.input_valid = true;
-    add_level0[i].tick(s4_ready ,g_cfg);
+    add_level0[i].tick(s4_ready ,g_cfg ,mul_array[i].r3.c_in);
     }
 }else{
-    for(int i = 0; i < 4; ++i) add_level0[i].add_input.input_valid = false;
+    for(int i = 0; i < 4; ++i) {
+        add_level0[i].add_input.input_valid = false;
+        add_level0[i].tick(s4_ready ,g_cfg ,mul_array[i].r3.c_in);
+    }
     }
 }
 
@@ -180,10 +186,13 @@ if (r1.valid){
     mul_array[i].mul_input.a_fp9 = r1.a_conv_val[i];
     mul_array[i].mul_input.b_fp9 = r1.b_conv_val[i];
     mul_array[i].mul_input.input_valid = true;
-    mul_array[i].tick(s3_ready ,g_cfg);
+    mul_array[i].tick(s3_ready ,g_cfg ,r1.c_in);
     }
 }else{
-    for(int i = 0; i < 8; ++i) mul_array[i].mul_input.input_valid = false;
+    for(int i = 0; i < 8; ++i) {
+        mul_array[i].mul_input.input_valid = false;
+        mul_array[i].tick(s3_ready ,g_cfg ,r1.c_in);
+    }
     }
 }
 
@@ -193,6 +202,7 @@ if (mul_add_input.input_valid){
     r1.a_conv_val[i] = convert_to_fp9(mul_add_input.a_in[i] ,mul_add_input.prec);
     r1.b_conv_val[i] = convert_to_fp9(mul_add_input.b_in[i] ,mul_add_input.prec);
     }
+    r1.c_in = mul_add_input.c_in;
     r1.valid = true;
 }else{
     r1.valid = false;

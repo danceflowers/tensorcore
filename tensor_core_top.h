@@ -36,7 +36,7 @@ struct TensorCoreTop {
     }
 
 void load_inputs(const uint16_t a[M][K], const uint16_t b[K][N],
-                     const uint32_t c[M][N]) {
+                     const uint32_t c[M][N] ) {
 
         for (int i = 0; i < M; i++) {
             for (int j = 0; j < N; j++) {
@@ -47,6 +47,15 @@ void load_inputs(const uint16_t a[M][K], const uint16_t b[K][N],
                 tc_dot_product[i][j].mul_add_input.prec = g_cfg.precisions.at(0);
                 tc_dot_product[i][j].mul_add_input.c_in = c[i][j];
                 tc_dot_product[i][j].mul_add_input.input_valid = true;
+            }
+        }
+    }
+
+    void load_invalid() {
+
+        for (int i = 0; i < M; i++) {
+            for (int j = 0; j < N; j++) {
+                tc_dot_product[i][j].mul_add_input.input_valid = false;
             }
         }
     }
@@ -65,14 +74,19 @@ void load_inputs(const uint16_t a[M][K], const uint16_t b[K][N],
         bool run() {
 
         bool all_done = false;
-        //while (jobs_completed<set_jobs && cycle_count < 1000) {
             tick(true);
             all_done = true;
             for (int i = 0; i < M && all_done; i++)
                 for (int j = 0; j < N && all_done; j++)
                     if (!tc_dot_product[i][j].out_valid()) all_done = false;
-            if (all_done) jobs_completed++;
-        //}
+            if (all_done) {
+                jobs_completed++;
+                for (int i = 0; i < M; i++)
+                    for (int j = 0; j < N; j++) {
+                        d_out[i][j] = tc_dot_product[i][j].out_data();
+                        d_valid[i][j] = true;
+                    }
+        }
         
 
         return all_done;

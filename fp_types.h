@@ -270,7 +270,7 @@ inline uint32_t fp13_to_fp22(uint16_t fp13) {
     if (e == 0) {
         int lz = clz(m, 7);
         int ne = -14 - lz + 127;
-        if (ne <= 0) return (s << 21) | ((m << (6 + 1 + lz)) & 0x1FFF);
+        //if (ne <= 0) return (s << 21) | ((m << (6 + 1 + lz)) & 0x1FFF);
         return (s << 21) | (ne << 13) | ((((m << (1 + lz)) & 0x7F) << 6) & 0x1FFF);
     }
     return (s << 21) | ((e + 112) << 13) | ((m << 6) & 0x1FFF);
